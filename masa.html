@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<title>⚖️ Игра: Мериме маса</title>
+
+<style>
+body{
+font-family:Arial;
+background:#eef3ff;
+text-align:center;
+}
+
+.game{
+width:750px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.scale{
+background:#ddd;
+padding:20px;
+border-radius:10px;
+margin:20px;
+font-size:24px;
+}
+
+.drop{
+border:3px dashed #666;
+height:120px;
+display:flex;
+align-items:center;
+justify-content:center;
+margin:20px;
+}
+
+.fruits{
+display:flex;
+justify-content:center;
+gap:20px;
+font-size:40px;
+}
+
+.fruit{
+cursor:grab;
+}
+
+.correct{
+color:green;
+font-size:20px;
+}
+
+.wrong{
+color:red;
+font-size:20px;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+margin-top:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>⚖️ Мериме маса</h1>
+<h2 id="level">Ниво 1</h2>
+
+<p id="question"></p>
+
+<div class="scale">
+Дигитална вага: <span id="weight">0 g</span>
+</div>
+
+<div class="drop" id="drop">
+Пушти овошје тука
+</div>
+
+<div class="fruits">
+
+<div class="fruit" draggable="true" data-weight="100">🍎</div>
+<div class="fruit" draggable="true" data-weight="250">🍊</div>
+<div class="fruit" draggable="true" data-weight="75">🍓</div>
+<div class="fruit" draggable="true" data-weight="500">🍌</div>
+
+</div>
+
+<p id="result"></p>
+
+<button onclick="next()">Следно ниво</button>
+
+</div>
+
+<script>
+
+let level=0;
+let currentWeight=0;
+
+const levels=[
+
+{q:"Постави овошје со маса 100 g",target:100},
+
+{q:"Постави овошје со маса 250 g",target:250},
+
+{q:"Постави овошје со маса 500 g",target:500},
+
+{q:"Собери 175 g (100 + 75)",target:175},
+
+{q:"Собери 350 g",target:350},
+
+{q:"Колку е 1 kg во грама?",quiz:true,answer:"1000"},
+
+{q:"Што е поголемо?",quiz:true,answer:"1 kg"},
+
+{q:"Колку kg е 500 g?",quiz:true,answer:"0.5"},
+
+{q:"Собери 600 g",target:600},
+
+{q:"Финален предизвик: 750 g",target:750}
+
+];
+
+function load(){
+
+document.getElementById("level").innerText="Ниво "+(level+1);
+document.getElementById("question").innerText=levels[level].q;
+
+currentWeight=0;
+document.getElementById("weight").innerText="0 g";
+document.getElementById("result").innerText="";
+
+}
+
+const fruits=document.querySelectorAll(".fruit");
+
+fruits.forEach(f=>{
+f.addEventListener("dragstart",e=>{
+e.dataTransfer.setData("weight",f.dataset.weight);
+});
+});
+
+const drop=document.getElementById("drop");
+
+drop.addEventListener("dragover",e=>e.preventDefault());
+
+drop.addEventListener("drop",e=>{
+
+let w=parseInt(e.dataTransfer.getData("weight"));
+
+currentWeight+=w;
+
+document.getElementById("weight").innerText=currentWeight+" g";
+
+if(currentWeight==levels[level].target){
+
+document.getElementById("result").innerHTML="<span class='correct'>Точно! ✔</span>";
+
+}
+
+if(currentWeight>levels[level].target){
+
+document.getElementById("result").innerHTML="<span class='wrong'>Премногу маса!</span>";
+
+}
+
+});
+
+function next(){
+
+level++;
+
+if(level>=levels.length){
+
+document.querySelector(".game").innerHTML="<h1>🎉 Браво!</h1><p>Ја совлада мерката за маса!</p>";
+
+return;
+}
+
+load();
+
+}
+
+load();
+
+</script>
+
+</body>
+</html>
